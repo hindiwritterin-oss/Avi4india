@@ -1,0 +1,763 @@
+```html
+<!DOCTYPE html>
+<html lang="hi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SabKaam Hub - Aapka All-in-One Digital Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+        /* Hide scrollbar for category pills on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-blue-500 dark:from-indigo-400 dark:to-blue-400 bg-clip-text text-transparent">
+                        SabKaam Hub
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Sabhi Online Kaam Ek Hi Jagah</p>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search services (e.g., Aadhaar, IRCTC, PAN, NCERT)..." 
+                    class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all"
+                >
+                <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button 
+                    onclick="openAddLinkModal()" 
+                    class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-all active:scale-95"
+                    title="Apni Website Jodein"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden md:inline">Add Link</span>
+                </button>
+                <button 
+                    id="themeToggle" 
+                    class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors"
+                    title="Toggle Dark/Light Mode"
+                >
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Welcome Banner & Live Clock -->
+        <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold">Namaste! Aaj aap kya kaam karna chahte hain?</h2>
+                <p class="text-indigo-100 text-sm mt-1">Sarkari sevaayein, banking, padhai aur daily productivity tools—sab ek click door.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 text-right self-end sm:self-auto">
+                <div id="liveTime" class="text-lg font-bold font-mono">00:00:00</div>
+                <div id="liveDate" class="text-xs text-indigo-100">Loading date...</div>
+            </div>
+        </div>
+
+        <!-- Two Column Desktop Grid: Left = Services Portal, Right = Built-in Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- LEFT COLUMN (8 cols): Quick Launch Portals -->
+            <div class="lg:col-span-8 flex flex-col gap-5">
+                
+                <!-- Category Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryFilters">
+                    <button data-cat="all" class="cat-pill active px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+                        <i class="fa-solid fa-border-all mr-1.5"></i>All Services
+                    </button>
+                    <button data-cat="sarkari" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-landmark mr-1.5 text-amber-500"></i>Sarkari & Citizen
+                    </button>
+                    <button data-cat="banking" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-building-columns mr-1.5 text-emerald-500"></i>Banking & Bills
+                    </button>
+                    <button data-cat="travel" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-train mr-1.5 text-blue-500"></i>Travel & Tickets
+                    </button>
+                    <button data-cat="education" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-graduation-cap mr-1.5 text-purple-500"></i>Education
+                    </button>
+                    <button data-cat="utilities" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-toolbox mr-1.5 text-rose-500"></i>Daily Tools
+                    </button>
+                    <button data-cat="custom" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        <i class="fa-solid fa-bookmark mr-1.5 text-indigo-500"></i>My Links
+                    </button>
+                </div>
+
+                <!-- Services Grid Container -->
+                <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                    <!-- Service cards injected dynamically via JS -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="emptyState" class="hidden py-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl mb-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg">Koi service nahi mili</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kripya alag shabd search karein ya "+ Add Link" se apni website jodein.</p>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (4 cols): Built-in Productivity Suite -->
+            <div class="lg:col-span-4 flex flex-col gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <!-- Workspace Tool Tabs -->
+                    <div class="grid grid-cols-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+                        <button onclick="switchTool('todo')" id="tab-todo" class="tool-tab py-3 px-2 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Tasks & Notes</span>
+                        </button>
+                        <button onclick="switchTool('calc')" id="tab-calc" class="tool-tab py-3 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Calculator</span>
+                        </button>
+                        <button onclick="switchTool('unit')" id="tab-unit" class="tool-tab py-3 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-ruler-combined"></i>
+                            <span>Converter</span>
+                        </button>
+                    </div>
+
+                    <!-- TOOL 1: Tasks & Quick Notes -->
+                    <div id="panel-todo" class="p-4 flex flex-col gap-4">
+                        <!-- Add Task Form -->
+                        <form id="todoForm" class="flex gap-2">
+                            <input 
+                                type="text" 
+                                id="todoInput" 
+                                placeholder="Naya kaam likhein (e.g. Bijli bill bharna)..." 
+                                class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none"
+                                required
+                            >
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </form>
+
+                        <!-- Task List -->
+                        <div class="max-h-56 overflow-y-auto flex flex-col gap-2" id="todoList">
+                            <!-- Tasks populated via JS -->
+                        </div>
+
+                        <!-- Quick Scratchpad Note -->
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <i class="fa-regular fa-note-sticky mr-1"></i>Quick Scratchpad (Auto-saved)
+                                </label>
+                                <button onclick="copyNotes()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    <i class="fa-regular fa-copy mr-1"></i>Copy
+                                </button>
+                            </div>
+                            <textarea 
+                                id="quickNotes" 
+                                rows="4" 
+                                placeholder="Yahan koi bhi zaroori number, application ID ya note likh kar rakhein..." 
+                                class="w-full p-3 rounded-xl bg-amber-50/60 dark:bg-slate-800/80 border border-amber-200/80 dark:border-slate-700 text-sm outline-none focus:border-indigo-500 resize-none"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- TOOL 2: Calculator -->
+                    <div id="panel-calc" class="hidden p-4 flex flex-col gap-3">
+                        <div class="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl text-right">
+                            <div id="calcHistory" class="text-xs text-slate-400 h-4 overflow-hidden"></div>
+                            <input type="text" id="calcDisplay" readonly value="0" class="w-full bg-transparent text-right text-2xl font-bold font-mono outline-none mt-1">
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-sm font-semibold">
+                            <button onclick="calcClear()" class="p-3 rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 hover:opacity-80">AC</button>
+                            <button onclick="calcBackspace()" class="p-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:opacity-80"><i class="fa-solid fa-delete-left"></i></button>
+                            <button onclick="calcInput('%')" class="p-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:opacity-80">%</button>
+                            <button onclick="calcInput('/')" class="p-3 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 hover:opacity-80">÷</button>
+
+                            <button onclick="calcInput('7')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">7</button>
+                            <button onclick="calcInput('8')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">8</button>
+                            <button onclick="calcInput('9')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">9</button>
+                            <button onclick="calcInput('*')" class="p-3 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 hover:opacity-80">×</button>
+
+                            <button onclick="calcInput('4')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">4</button>
+                            <button onclick="calcInput('5')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">5</button>
+                            <button onclick="calcInput('6')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">6</button>
+                            <button onclick="calcInput('-')" class="p-3 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 hover:opacity-80">−</button>
+
+                            <button onclick="calcInput('1')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">1</button>
+                            <button onclick="calcInput('2')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">2</button>
+                            <button onclick="calcInput('3')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">3</button>
+                            <button onclick="calcInput('+')" class="p-3 rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 hover:opacity-80">+</button>
+
+                            <button onclick="calcInput('00')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">00</button>
+                            <button onclick="calcInput('0')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">0</button>
+                            <button onclick="calcInput('.')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800">.</button>
+                            <button onclick="calcEqual()" class="p-3 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">=</button>
+                        </div>
+                    </div>
+
+                    <!-- TOOL 3: Indian & Standard Unit Converter -->
+                    <div id="panel-unit" class="hidden p-4 flex flex-col gap-3.5">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Category Chunein</label>
+                            <select id="unitCategory" onchange="updateUnitOptions()" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium outline-none border border-transparent focus:border-indigo-500">
+                                <option value="area">Zameen / Area (Acre, Bigha, Sq Ft, Hectare)</option>
+                                <option value="length">Length / Lambai (Meter, Feet, Inch, Km)</option>
+                                <option value="weight">Weight / Wazan (Kg, Gram, Quintal, Ton)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3">
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs text-slate-500">From (Se)</span>
+                                    <select id="unitFrom" onchange="convertUnits()" class="bg-transparent text-xs font-semibold text-indigo-600 dark:text-indigo-400 outline-none"></select>
+                                </div>
+                                <input type="number" id="unitInputVal" value="1" oninput="convertUnits()" class="w-full bg-transparent text-lg font-bold outline-none">
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs text-slate-500">To (Mein)</span>
+                                    <select id="unitTo" onchange="convertUnits()" class="bg-transparent text-xs font-semibold text-indigo-600 dark:text-indigo-400 outline-none"></select>
+                                </div>
+                                <div id="unitResultVal" class="text-lg font-bold text-indigo-700 dark:text-indigo-300 break-all">0</div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">*Note: 1 Standard Pucca Bigha ≈ 27,225 Sq Ft (MP/UP/Rajasthan standard).</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Add Custom Link Modal -->
+    <div id="addLinkModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">Apni Pasandida Website Jodein</h3>
+                <button onclick="closeAddLinkModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="customLinkForm" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Website / Kaam ka Naam *</label>
+                    <input type="text" id="linkName" placeholder="e.g., MP Online Portal, My Bank" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Website URL (Link) *</label>
+                    <input type="url" id="linkUrl" placeholder="https://www.example.com" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Chhota Description</label>
+                    <input type="text" id="linkDesc" placeholder="e.g., Form bharne aur status check karne ke liye" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 mt-2">
+                    <button type="button" onclick="closeAddLinkModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Save Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>SabKaam Hub &copy; 2026 — Sabhi official portals apni original websites par naye tab mein khulte hain.</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DEFAULT SERVICES DATA (INDIAN CONTEXT)
+        // ==========================================
+        const defaultServices = [
+            // Sarkari & Citizen
+            { id: 's1', name: 'DigiLocker', desc: 'Aadhaar, PAN, Driving License & Marksheet digital vault', url: 'https://www.digilocker.gov.in/', cat: 'sarkari', icon: 'fa-cloud-arrow-up', color: 'text-blue-600 bg-blue-100 dark:bg-blue-950/60' },
+            { id: 's2', name: 'UIDAI (Aadhaar)', desc: 'Aadhaar download, PVC card order, status & update', url: 'https://myaadhaar.uidai.gov.in/', cat: 'sarkari', icon: 'fa-fingerprint', color: 'text-rose-600 bg-rose-100 dark:bg-rose-950/60' },
+            { id: 's3', name: 'Income Tax & e-PAN', desc: 'ITR filing, PAN-Aadhaar link aur instant e-PAN', url: 'https://www.incometax.gov.in/iec/foportal/', cat: 'sarkari', icon: 'fa-file-invoice-dollar', color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-950/60' },
+            { id: 's4', name: 'UMANG Portal', desc: 'Ek hi app/site par 1000+ Kendra aur Rajya sarkari sevaayein', url: 'https://web.umang.gov.in/', cat: 'sarkari', icon: 'fa-mobile-screen-button', color: 'text-orange-600 bg-orange-100 dark:bg-orange-950/60' },
+            { id: 's5', name: 'Parivahan & Sarathi', desc: 'Driving License (DL), RC status aur Challan payment', url: 'https://parivahan.gov.in/', cat: 'sarkari', icon: 'fa-car', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60' },
+            { id: 's6', name: 'Passport Seva', desc: 'Naya Passport apply karein aur appointment track karein', url: 'https://www.passportindia.gov.in/', cat: 'sarkari', icon: 'fa-passport', color: 'text-sky-600 bg-sky-100 dark:bg-sky-950/60' },
+            { id: 's7', name: 'MPOnline Portal', desc: 'Madhya Pradesh citizen services, exams aur bills', url: 'https://www.mponline.gov.in/', cat: 'sarkari', icon: 'fa-building-user', color: 'text-amber-600 bg-amber-100 dark:bg-amber-950/60' },
+            { id: 's8', name: 'Voter Service Portal', desc: 'Naya Voter ID card, correction aur EPIC download', url: 'https://voters.eci.gov.in/', cat: 'sarkari', icon: 'fa-check-to-slot', color: 'text-teal-600 bg-teal-100 dark:bg-teal-950/60' },
+
+            // Banking & Bills
+            { id: 'b1', name: 'EPFO Member Passbook', desc: 'PF balance check karein, UAN activate aur claim karein', url: 'https://www.epfindia.gov.in/', cat: 'banking', icon: 'fa-piggy-bank', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60' },
+            { id: 'b2', name: 'PM-KISAN Samman Nidhi', desc: 'Kisan kist ka status aur e-KYC check karein', url: 'https://pmkisan.gov.in/', cat: 'banking', icon: 'fa-wheat-awn', color: 'text-lime-600 bg-lime-100 dark:bg-lime-950/60' },
+            { id: 'b3', name: 'SBI NetBanking', desc: 'State Bank of India online banking portal', url: 'https://www.onlinesbi.sbi/', cat: 'banking', icon: 'fa-building-columns', color: 'text-blue-600 bg-blue-100 dark:bg-blue-950/60' },
+            { id: 'b4', name: 'Bharat BillPay (BBPS)', desc: 'Bijli, Paani, Gas aur DTH bill payment portal', url: 'https://www.bharatbillpay.com/', cat: 'banking', icon: 'fa-bolt', color: 'text-yellow-600 bg-yellow-100 dark:bg-yellow-950/60' },
+
+            // Travel & Tickets
+            { id: 't1', name: 'IRCTC Train Ticket', desc: 'Train ticket booking, PNR status aur Tatkal', url: 'https://www.irctc.co.in/', cat: 'travel', icon: 'fa-train-subway', color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-950/60' },
+            { id: 't2', name: 'NTES Live Train Status', desc: 'Train ki live location aur station schedule dekhein', url: 'https://enquiry.indianrail.gov.in/mntes/', cat: 'travel', icon: 'fa-location-crosshairs', color: 'text-cyan-600 bg-cyan-100 dark:bg-cyan-950/60' },
+            { id: 't3', name: 'RedBus Ticket Booking', desc: 'Intercity bus tickets aur seat availability', url: 'https://www.redbus.in/', cat: 'travel', icon: 'fa-bus', color: 'text-rose-600 bg-rose-100 dark:bg-rose-950/60' },
+
+            // Education
+            { id: 'e1', name: 'NCERT E-Books', desc: 'Class 1 se 12 tak ki sabhi NCERT kitabein free PDF', url: 'https://ncert.nic.in/textbook.php', cat: 'education', icon: 'fa-book-open', color: 'text-purple-600 bg-purple-100 dark:bg-purple-950/60' },
+            { id: 'e2', name: 'DIKSHA Portal', desc: 'Students aur teachers ke liye digital learning platform', url: 'https://diksha.gov.in/', cat: 'education', icon: 'fa-chalkboard-user', color: 'text-amber-600 bg-amber-100 dark:bg-amber-950/60' },
+            { id: 'e3', name: 'SWAYAM Free Courses', desc: 'IIT aur central universities ke free online courses', url: 'https://swayam.gov.in/', cat: 'education', icon: 'fa-laptop-code', color: 'text-blue-600 bg-blue-100 dark:bg-blue-950/60' },
+            { id: 'e4', name: 'National Scholarship', desc: 'Students ke liye sarkari scholarship application', url: 'https://scholarships.gov.in/', cat: 'education', icon: 'fa-award', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60' },
+
+            // Daily Utilities
+            { id: 'u1', name: 'Gmail', desc: 'Email bhejein aur apne zaroori messages check karein', url: 'https://mail.google.com/', cat: 'utilities', icon: 'fa-envelope', color: 'text-red-600 bg-red-100 dark:bg-red-950/60' },
+            { id: 'u2', name: 'Google Drive', desc: 'Documents, photos aur files cloud par safe rakhein', url: 'https://drive.google.com/', cat: 'utilities', icon: 'fa-hard-drive', color: 'text-green-600 bg-green-100 dark:bg-green-950/60' },
+            { id: 'u3', name: 'Google Translate', desc: 'Hindi, English aur kisi bhi bhasha mein anuvad karein', url: 'https://translate.google.com/', cat: 'utilities', icon: 'fa-language', color: 'text-sky-600 bg-sky-100 dark:bg-sky-950/60' },
+            { id: 'u4', name: 'iLovePDF Tools', desc: 'PDF merge, split, compress aur JPG to PDF banayein', url: 'https://www.ilovepdf.com/', cat: 'utilities', icon: 'fa-file-pdf', color: 'text-rose-600 bg-rose-100 dark:bg-rose-950/60' },
+            { id: 'u5', name: 'Fast.com Speed Test', desc: 'Apne internet ki download speed turant check karein', url: 'https://fast.com/', cat: 'utilities', icon: 'fa-gauge-high', color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-950/60' },
+            { id: 'u6', name: 'Google Maps', desc: 'Rasta, traffic aur aas-paas ki jagah khojein', url: 'https://maps.google.com/', cat: 'utilities', icon: 'fa-map-location-dot', color: 'text-teal-600 bg-teal-100 dark:bg-teal-950/60' }
+        ];
+
+        // ==========================================
+        // 2. STATE & LOCALSTORAGE MANAGEMENT
+        // ==========================================
+        let customLinks = JSON.parse(localStorage.getItem('sabkaam_custom_links')) || [];
+        let todos = JSON.parse(localStorage.getItem('sabkaam_todos')) || [
+            { id: 1, text: 'DigiLocker se PAN aur Aadhaar verify karna', done: false },
+            { id: 2, text: 'Bijli bill ka status check karna', done: true }
+        ];
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        // ==========================================
+        // 3. INITIALIZATION & THEME
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateClock();
+            setInterval(updateClock, 1000);
+            renderServices();
+            renderTodos();
+            initNotes();
+            updateUnitOptions();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('sabkaam_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('sabkaam_theme', isDark ? 'dark' : 'light');
+            });
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 border border-slate-700 transition-all duration-300';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // ==========================================
+        // 4. SERVICES RENDERING, SEARCH & FILTERING
+        // ==========================================
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            const allItems = [
+                ...customLinks.map(item => ({ ...item, cat: 'custom', isCustom: true })),
+                ...defaultServices
+            ];
+
+            const filtered = allItems.filter(item => {
+                const matchesCat = activeCategory === 'all' || item.cat === activeCategory;
+                const q = searchQuery.toLowerCase();
+                const matchesQuery = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(service => {
+                const card = document.createElement('div');
+                card.className = 'group relative bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between';
+                
+                const iconClass = service.icon || 'fa-globe';
+                const colorClass = service.color || 'text-indigo-600 bg-indigo-100 dark:bg-indigo-950/60';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-11 h-11 rounded-xl ${colorClass} flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid ${iconClass}"></i>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                ${service.isCustom ? `
+                                    <button onclick="deleteCustomLink('${service.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" title="Delete Link">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                ` : ''}
+                                <a href="${service.url}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" title="Open in new tab">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <a href="${service.url}" target="_blank" rel="noopener noreferrer" class="block focus:outline-none">
+                            <h3 class="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                ${service.name}
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                                ${service.desc || 'Direct portal link'}
+                            </p>
+                        </a>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                            ${service.cat}
+                        </span>
+                        <a href="${service.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            Open Portal →
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Category Filter Clicks
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-pill').forEach(b => {
+                    b.classList.remove('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                });
+                btn.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                
+                activeCategory = btn.dataset.cat;
+                renderServices();
+            });
+        });
+
+        // Search Input Handling
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            clearSearchBtn.classList.toggle('hidden', searchQuery === '');
+            renderServices();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderServices();
+        });
+
+        // ==========================================
+        // 5. CUSTOM BOOKMARK LINKS MODAL
+        // ==========================================
+        function openAddLinkModal() {
+            document.getElementById('addLinkModal').classList.remove('hidden');
+            document.getElementById('linkName').focus();
+        }
+
+        function closeAddLinkModal() {
+            document.getElementById('addLinkModal').classList.add('hidden');
+            document.getElementById('customLinkForm').reset();
+        }
+
+        document.getElementById('customLinkForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('linkName').value.trim();
+            let url = document.getElementById('linkUrl').value.trim();
+            const desc = document.getElementById('linkDesc').value.trim();
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            const newLink = {
+                id: 'c_' + Date.now(),
+                name,
+                url,
+                desc: desc || 'Custom saved link',
+                icon: 'fa-bookmark',
+                color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-950/60'
+            };
+
+            customLinks.unshift(newLink);
+            localStorage.setItem('sabkaam_custom_links', JSON.stringify(customLinks));
+            closeAddLinkModal();
+            renderServices();
+            showToast(`"${name}" aapke portal mein jud gaya!`);
+        });
+
+        function deleteCustomLink(id) {
+            customLinks = customLinks.filter(l => l.id !== id);
+            localStorage.setItem('sabkaam_custom_links', JSON.stringify(customLinks));
+            renderServices();
+            showToast('Custom link hata diya gaya.');
+        }
+
+        // ==========================================
+        // 6. WORKSPACE TABS & TO-DO / NOTES
+        // ==========================================
+        function switchTool(tool) {
+            ['todo', 'calc', 'unit'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tool);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (t === tool) {
+                    tabBtn.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'font-semibold');
+                    tabBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                } else {
+                    tabBtn.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'font-semibold');
+                    tabBtn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                }
+            });
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+
+            if (todos.length === 0) {
+                list.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Abhi koi pending kaam nahi hai.</p>`;
+                return;
+            }
+
+            todos.forEach(todo => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800';
+                item.innerHTML = `
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${todo.done ? 'checked' : ''} onchange="toggleTodo(${todo.id})" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-sm truncate ${todo.done ? 'line-through text-slate-400' : ''}">${todo.text}</span>
+                    </label>
+                    <button onclick="deleteTodo(${todo.id})" class="text-slate-400 hover:text-rose-500 px-1.5 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        document.getElementById('todoForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            todos.unshift({ id: Date.now(), text, done: false });
+            localStorage.setItem('sabkaam_todos', JSON.stringify(todos));
+            input.value = '';
+            renderTodos();
+        });
+
+        function toggleTodo(id) {
+            todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+            localStorage.setItem('sabkaam_todos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            localStorage.setItem('sabkaam_todos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function initNotes() {
+            const notesEl = document.getElementById('quickNotes');
+            notesEl.value = localStorage.getItem('sabkaam_notes') || '';
+            notesEl.addEventListener('input', () => {
+                localStorage.setItem('sabkaam_notes', notesEl.value);
+            });
+        }
+
+        function copyNotes() {
+            const notesEl = document.getElementById('quickNotes');
+            notesEl.select();
+            document.execCommand('copy');
+            showToast('Notes clipboard par copy ho gaye!');
+        }
+
+        // ==========================================
+        // 7. BUILT-IN CALCULATOR LOGIC
+        // ==========================================
+        let calcExpression = '';
+
+        function calcInput(val) {
+            const display = document.getElementById('calcDisplay');
+            if (display.value === '0' && val !== '.') {
+                calcExpression = val;
+            } else {
+                calcExpression += val;
+            }
+            display.value = calcExpression;
+        }
+
+        function calcClear() {
+            calcExpression = '';
+            document.getElementById('calcDisplay').value = '0';
+            document.getElementById('calcHistory').textContent = '';
+        }
+
+        function calcBackspace() {
+            calcExpression = calcExpression.slice(0, -1);
+            document.getElementById('calcDisplay').value = calcExpression || '0';
+        }
+
+        function calcEqual() {
+            try {
+                if (!calcExpression) return;
+                document.getElementById('calcHistory').textContent = calcExpression + ' =';
+                // Safe evaluation of basic math operators
+                const sanitized = calcExpression.replace(/[^0-9+\-*/.%]/g, '');
+                const result = Function('"use strict";return (' + sanitized + ')')();
+                const formatted = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+                calcExpression = String(formatted);
+                document.getElementById('calcDisplay').value = calcExpression;
+            } catch (err) {
+                document.getElementById('calcDisplay').value = 'Error';
+                calcExpression = '';
+            }
+        }
+
+        // ==========================================
+        // 8. UNIT CONVERTER (WITH INDIAN LAND UNITS)
+        // ==========================================
+        const unitData = {
+            area: {
+                units: {
+                    'Sq Feet': 1,
+                    'Sq Meter': 10.7639,
+                    'Bigha (Pucca)': 27225,
+                    'Acre': 43560,
+                    'Hectare': 107639
+                }
+            },
+            length: {
+                units: {
+                    'Meter': 1,
+                    'Feet': 0.3048,
+                    'Inch': 0.0254,
+                    'Centimeter': 0.01,
+                    'Kilometer': 1000
+                }
+            },
+            weight: {
+                units: {
+                    'Kilogram (Kg)': 1,
+                    'Gram': 0.001,
+                    'Quintal': 100,
+                    'Metric Ton': 1000,
+                    'Pound (lb)': 0.453592
+                }
+            }
+        };
+
+        function updateUnitOptions() {
+            const cat = document.getElementById('unitCategory').value;
+            const fromSel = document.getElementById('unitFrom');
+            const toSel = document.getElementById('unitTo');
+            const keys = Object.keys(unitData[cat].units);
+
+            fromSel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+            toSel.innerHTML = keys.map((k, idx) => `<option value="${k}" ${idx === 1 ? 'selected' : ''}>${k}</option>`).join('');
+            convertUnits();
+        }
+
+        function convertUnits() {
+            const cat = document.getElementById('unitCategory').value;
+            const fromUnit = document.getElementById('unitFrom').value;
+            const toUnit = document.getElementById('unitTo').value;
+            const val = parseFloat(document.getElementById('unitInputVal').value) || 0;
+
+            const baseFactorFrom = unitData[cat].units[fromUnit];
+            const baseFactorTo = unitData[cat].units[toUnit];
+
+            const result = (val * baseFactorFrom) / baseFactorTo;
+            document.getElementById('unitResultVal').textContent = Number.isInteger(result) ? result : result.toFixed(4);
+        }
+    </script>
+</body>
+</html>
+```
